@@ -107,4 +107,6 @@ git push
 
 This is a full-stack app. GitHub stores the source code, but GitHub Pages alone cannot run the Express API, MySQL database, Gemini integration, or Gmail delivery. Deploy the React app and API to hosting that supports the required services, and configure environment variables securely in the hosting dashboard.
 
+For Vercel, configure `JWT_SECRET` and either `DATABASE_URL` (a MySQL connection URL) or the separate `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` variables. Add `GEMINI_API_KEY` and the Gmail variables if those features are needed. Redeploy after changing environment variables. Check `/api/health` on the deployed site to verify the API can reach MySQL.
+
 Uploaded CVs, project images, and certificates are stored under `server/uploads` and are excluded from Git. Production hosting needs persistent file storage or an external file-storage service.

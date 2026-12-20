@@ -14,7 +14,7 @@ function Services({ t, isAdmin, services, onSaveServices }) {
     "Web Application Development": t.webApplicationDevelopment,
   };
   const serviceDescriptions = {
-    "Website Development"\: t.websiteDevelopmentDescription,
+    "Website Development": t.websiteDevelopmentDescription,
     "Frontend Development": t.frontendDevelopmentDescription,
     "Backend Development": t.backendDevelopmentDescription,
     "Responsive Web Design": t.responsiveWebDesignDescription,
