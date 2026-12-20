@@ -54,34 +54,45 @@ function Contact({ t, isAdmin, contact, onSaveContact }) {
   }
 
   return (
-    <section id="contact" className="section alt">
-      <h2 className="title">{t.contact}</h2>
-      {(contact.phone || contact.email) && (
-        <div className="contact-details">
-          {contact.phone && <a href={`tel:${contact.phone}`}>{contact.phone}</a>}
-          {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
+    <section id="contact" className="section alt contact-section">
+      <div className="contact-layout">
+        <div className="contact-copy">
+          <p className="contact-kicker">{t.contactEyebrow}</p>
+          <h2 className="title">{t.contactTitle}</h2>
+          <p className="contact-intro">{t.contactIntro}</p>
+          <div className="contact-details">
+            {contact.email && <a href={`mailto:${contact.email}`}><span>{t.email}</span>{contact.email}</a>}
+            {contact.phone && <a href={`tel:${contact.phone}`}><span>{t.phoneNumber}</span>{contact.phone}</a>}
+            {contact.whatsapp && <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer"><span>WhatsApp</span>{t.contactChat}</a>}
+          </div>
+          <SocialLinks contact={contact} />
+          {isAdmin && !editingContact && (
+            <div className="contact-admin">
+              <button className="btn" type="button" onClick={startEditingContact}>{t.editContact}</button>
+            </div>
+          )}
         </div>
-      )}
-      <form className="card form" onSubmit={handleSubmit} noValidate>
-        <input placeholder={t.name} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={100} disabled={sending} />
-        <input type="email" placeholder={t.email} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} maxLength={254} disabled={sending} />
-        <input placeholder={t.subject} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} maxLength={200} disabled={sending} />
-        <textarea placeholder={t.message} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} maxLength={5000} disabled={sending} />
-        <button className="btn gold-btn" type="submit" disabled={sending}>{sending ? t.sending : t.sendMessage}</button>
-        {status && <p className={status.startsWith("ok") ? "ok" : "err"}>{status.split("|")[1]}</p>}
-      </form>
-      {isAdmin && !editingContact && (
-        <div className="contact-admin">
-          <button className="btn" type="button" onClick={startEditingContact}>{t.editContact}</button>
-        </div>
-      )}
+
+        <form className="card form contact-form" onSubmit={handleSubmit} noValidate>
+          <label htmlFor="contact-name">{t.name}</label>
+          <input id="contact-name" placeholder={t.name} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} maxLength={100} disabled={sending} />
+          <label htmlFor="contact-email">{t.email}</label>
+          <input id="contact-email" type="email" placeholder={t.email} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} maxLength={254} disabled={sending} />
+          <label htmlFor="contact-subject">{t.subject}</label>
+          <input id="contact-subject" placeholder={t.subject} value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} maxLength={200} disabled={sending} />
+          <label htmlFor="contact-message">{t.message}</label>
+          <textarea id="contact-message" placeholder={t.message} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} maxLength={5000} disabled={sending} />
+          <button className="btn gold-btn" type="submit" disabled={sending}>{sending ? t.sending : t.sendMessage}<span aria-hidden="true"> ↗</span></button>
+          {status && <p className={status.startsWith("ok") ? "ok" : "err"} role="status">{status.split("|")[1]}</p>}
+        </form>
+      </div>
       {isAdmin && editingContact && (
         <form className="card form" onSubmit={saveContact}>
           <h3>{t.publicContact}</h3>
           <label htmlFor="contact-phone">{t.phoneNumber}</label>
           <input id="contact-phone" type="tel" value={contactDraft.phone || ""} onChange={(e) => setContactDraft({ ...contactDraft, phone: e.target.value })} maxLength={40} />
-          <label htmlFor="contact-email">{t.email}</label>
-          <input id="contact-email" type="email" value={contactDraft.email || ""} onChange={(e) => setContactDraft({ ...contactDraft, email: e.target.value })} maxLength={254} />
+          <label htmlFor="contact-public-email">{t.email}</label>
+          <input id="contact-public-email" type="email" value={contactDraft.email || ""} onChange={(e) => setContactDraft({ ...contactDraft, email: e.target.value })} maxLength={254} />
           <label htmlFor="contact-whatsapp">{t.whatsappLink}</label>
           <input id="contact-whatsapp" type="url" value={contactDraft.whatsapp || ""} onChange={(e) => setContactDraft({ ...contactDraft, whatsapp: e.target.value })} maxLength={500} />
           <label htmlFor="contact-github">{t.githubUrl}</label>
@@ -96,7 +107,6 @@ function Contact({ t, isAdmin, contact, onSaveContact }) {
           </div>
         </form>
       )}
-      <SocialLinks contact={contact} />
     </section>
   );
 }

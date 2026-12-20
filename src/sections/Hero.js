@@ -3,7 +3,7 @@ import SocialLinks from "../components/SocialLinks";
 import { apiRequest, uploadFile } from "../utils/api";
 import { notify } from "../utils/notifications";
 
-function Hero({ t, isAdmin, contact }) {
+function Hero({ t, isAdmin, contact, location }) {
   const [tilt, setTilt] = useState({ x: 0, y: 0 }); // mouse position from -0.5 to 0.5
   const [hasCv, setHasCv] = useState(false);
 
@@ -59,6 +59,7 @@ function Hero({ t, isAdmin, contact }) {
       </div>
 
       <div className="hero-text">
+        <p className="hero-eyebrow">{t.digitalDevelopment} <span>/</span> {location || t.casablancaMorocco}</p>
         <h1>{t.hi}</h1>
         <h2>{t.line1}</h2>
         <h2 className="gold">{t.line2}</h2>

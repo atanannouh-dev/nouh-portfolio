@@ -2,13 +2,20 @@ import { useState } from "react";
 import { apiRequest } from "../utils/api";
 import { notify } from "../utils/notifications";
 
-const links = ["home", "about", "skills", "services", "projects", "certificates", "contact"];
+const links = ["home", "about", "skills", "services", "projects", "certificates", "blog", "contact"];
 
 function Navbar({ t, active, theme, setTheme, lang, setLang, isAdmin, setIsAdmin }) {
   const [menuOpen, setMenuOpen] = useState(false); // mobile menu
-  const [loginOpen, setLoginOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(() => /^\/admin\/?$/.test(window.location.pathname));
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  function closeLogin() {
+    setLoginOpen(false);
+    if (/^\/admin\/?$/.test(window.location.pathname)) {
+      window.history.replaceState({}, "", "/");
+    }
+  }
+
   function handleAdmin() {
     if (isAdmin) {
       sessionStorage.removeItem("adminToken");
@@ -30,7 +37,7 @@ function Navbar({ t, active, theme, setTheme, lang, setLang, isAdmin, setIsAdmin
       });
       sessionStorage.setItem("adminToken", token);
       setIsAdmin(true);
-      setLoginOpen(false);
+      closeLogin();
       setUsername("");
       setPassword("");
       notify.success(t.adminLoginSuccess);
@@ -54,9 +61,7 @@ function Navbar({ t, active, theme, setTheme, lang, setLang, isAdmin, setIsAdmin
       </nav>
 
       <div className="nav-tools">
-        <button className="admin-btn" onClick={handleAdmin} aria-label={isAdmin ? t.exitAdmin : t.adminLogin}>
-          {isAdmin ? t.exitAdmin : t.admin}
-        </button>
+        {isAdmin && <button className="admin-btn" onClick={handleAdmin} aria-label={t.exitAdmin}>{t.exitAdmin}</button>}
         <select value={lang} onChange={(e) => setLang(e.target.value)} aria-label={t.language}>
           <option value="en">EN</option>
           <option value="fr">FR</option>
@@ -69,9 +74,9 @@ function Navbar({ t, active, theme, setTheme, lang, setLang, isAdmin, setIsAdmin
       </div>
 
       {loginOpen && (
-        <div className="modal admin-modal" onMouseDown={(e) => e.target === e.currentTarget && setLoginOpen(false)}>
+        <div className="modal admin-modal" onMouseDown={(e) => e.target === e.currentTarget && closeLogin()}>
           <form className="modal-box admin-login" onSubmit={submitLogin}>
-            <button type="button" className="close" onClick={() => setLoginOpen(false)} aria-label={t.close}>×</button>
+            <button type="button" className="close" onClick={closeLogin} aria-label={t.close}>×</button>
             <h3>{t.adminLogin}</h3>
             <input
               type="text"

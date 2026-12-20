@@ -6,6 +6,7 @@ const rateLimit = require("express-rate-limit").rateLimit;
 const jwt = require("jsonwebtoken");
 const multer = require("multer");
 const nodemailer = require("nodemailer");
+const os = require("os");
 const path = require("path");
 const fs = require("fs");
 const pool = require("./db");
@@ -14,12 +15,31 @@ const assistantRouter = require("./assistant");
 const defaultContent = require("../src/data/portfolioContent.json");
 
 const app = express();
+app.set("trust proxy", 1); // Vercel is behind a proxy; required by express-rate-limit
 const port = Number(process.env.API_PORT || 5000);
-const uploadDir = path.join(__dirname, "uploads");
+const isVercel = process.env.VERCEL === "1";
+// On Vercel only /tmp is writable (and it is not persistent).
+const uploadDir = isVercel
+  ? path.join(os.tmpdir(), "uploads")
+  : path.join(__dirname, "uploads");
 fs.mkdirSync(uploadDir, { recursive: true });
 
 app.use(express.json({ limit: "1mb" }));
 app.use("/uploads", express.static(uploadDir));
+
+// Initialize DB content storage once per server instance (needed on serverless).
+let initPromise;
+app.use(async (_req, _res, next) => {
+  try {
+    initPromise = initPromise || initializeContentStorage();
+    await initPromise;
+    next();
+  } catch (error) {
+    initPromise = null;
+    next(error);
+  }
+});
+
 app.use("/api/assistant", assistantRouter);
 
 const storage = multer.diskStorage({
@@ -510,13 +530,19 @@ app.use((error, _req, res, _next) => {
   return res.status(500).json({ error: "The server could not complete the request." });
 });
 
-initializeContentStorage()
-  .then(() => {
-    app.listen(port, () => {
-      console.log(`Portfolio API listening on http://localhost:${port}`);
+// Local / traditional hosting: start the HTTP server.
+// On Vercel the app is exported and run as a serverless function (see api/index.js).
+if (!isVercel) {
+  initializeContentStorage()
+    .then(() => {
+      app.listen(port, () => {
+        console.log(`Portfolio API listening on http://localhost:${port}`);
+      });
+    })
+    .catch((error) => {
+      console.error("Could not initialize portfolio content storage:", error.message);
+      process.exitCode = 1;
     });
-  })
-  .catch((error) => {
-    console.error("Could not initialize portfolio content storage:", error.message);
-    process.exitCode = 1;
-  });
+}
+
+module.exports = app;

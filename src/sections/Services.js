@@ -13,6 +13,14 @@ function Services({ t, isAdmin, services, onSaveServices }) {
     "Database Design": t.databaseDesign,
     "Web Application Development": t.webApplicationDevelopment,
   };
+  const serviceDescriptions = {
+    "Website Development"\: t.websiteDevelopmentDescription,
+    "Frontend Development": t.frontendDevelopmentDescription,
+    "Backend Development": t.backendDevelopmentDescription,
+    "Responsive Web Design": t.responsiveWebDesignDescription,
+    "Database Design": t.databaseDesignDescription,
+    "Web Application Development": t.webApplicationDevelopmentDescription,
+  };
 
   function startEditing() {
     setDraft([...services]);
@@ -34,8 +42,17 @@ function Services({ t, isAdmin, services, onSaveServices }) {
   return (
     <section id="services" className="section">
       <h2 className="title">{t.services}</h2>
-      <div className="cards">
-        {services.map((name, index) => <div className="card" key={`${name}-${index}`}><h3>{serviceLabels[name] || name}</h3></div>)}
+      <div className="cards services-grid">
+        {services.map((name, index) => (
+          <article className="card service-card" key={`${name}-${index}`}>
+            <span className="service-index">{String(index + 1).padStart(2, "0")}</span>
+            <h3>{serviceLabels[name] || name}</h3>
+            <p>{serviceDescriptions[name] || t.serviceDescriptionFallback}</p>
+            <a className="service-link" href="#contact">
+              {t.discussService}<span aria-hidden="true"> ↗</span>
+            </a>
+          </article>
+        ))}
       </div>
       {isAdmin && !editing && <button className="btn" onClick={startEditing}>{t.editServices}</button>}
       {isAdmin && editing && (
